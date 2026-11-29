@@ -27,6 +27,10 @@ jobs:
       - name: Run gosec
         run: gosec ./...
 
+      - name: Check DB Secrets Didn't Make it Through My Fort Knox Security (it's a .gitignore)
+        run: test -z $(git diff | grep -i $DATABASE_URL)
+
+
   style:
     name: Style
     runs-on: ubuntu-latest

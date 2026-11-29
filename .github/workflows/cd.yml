@@ -12,6 +12,9 @@ jobs:
       contents: 'read'
       id-token: 'write'
 
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
     steps:
       - name: Check out code
         uses: actions/checkout@v6
@@ -20,6 +23,9 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: "1.27.1"
+
+      - name: Goose it up
+        run: go install github.com/pressly/goose/v3/cmd/goose@latest
 
       - name: Build app
         run: ./scripts/buildprod.sh
@@ -40,6 +46,13 @@ jobs:
         
       - name: Build and push Docker image to gcloud
         run: gcloud builds submit --tag us-central1-docker.pkg.dev/notely-516122/notely-ar-repo/notely:latest .
+      
+      - name: Migrate DB Up to Current Version
+        run: ./scripts/migrateup.sh
+
+      - name: Check DB Secrets Didn't Make it Through My Fort Knox Security (it's a .gitignore)
+        run: test -z $(git diff | grep -i $DATABASE_URL)
+
 
       - name: Deploy to Cloud Run
         run: gcloud run deploy notely --image us-central1-docker.pkg.dev/notely-516122/notely-ar-repo/notely:latest --region us-central1 --allow-unauthenticated --project notely-516122 --max-instances=4
