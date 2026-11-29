@@ -98,6 +98,6 @@ func main() {
 		ReadHeaderTimeout: time.Minute * 10,
 	}
 
-	log.Printf("Serving on port: %q", port)
+	log.Printf("Serving on port: %q\n", port)
 	log.Fatal(srv.ListenAndServe())
 }
